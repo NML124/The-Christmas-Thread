@@ -116,11 +116,16 @@ img { display: block; }
 
 .catch-star { top: 40%; left: calc(50% - 54px); width: 108px; height: 108px; border-radius: 50%; }
 .star-body { display: grid; place-items: center; position: absolute; inset: 0; pointer-events: none; animation: roam 5.3s ease-in-out infinite alternate; }
-.catch-star svg { width: 10px; height: 10px; color: #f2fcff; filter: drop-shadow(0 0 8px #a5deff) drop-shadow(0 0 21px #8be1d8a6); animation: stellar-pulse 3.2s ease-in-out infinite alternate; }
+.star-body::before { content: ""; position: absolute; inset: 30px; border-radius: 50%; background: radial-gradient(circle, #d9f3ff40 0%, #a5deff18 30%, transparent 70%); animation: stellar-halo 3.2s ease-in-out infinite; }
+.catch-star svg { position: relative; width: 10px; height: 10px; color: #f2fcff; filter: drop-shadow(0 0 5px #c9efff) drop-shadow(0 0 14px #8bdfff99); animation: stellar-pulse 3.2s ease-in-out infinite; }
 .star-orbit { position: absolute; inset: 5px; border-radius: 50%; border: 1px solid #a7cde45e; box-shadow: 0 0 27px #b2d7fa24, inset 0 0 22px #c3dcff19; }
 .star-orbit--diagonal { inset: 9px -11px; transform: rotate(-37deg) scaleY(.49); }
 @keyframes roam { to { translate: 16px -16px; } }
-@keyframes stellar-pulse { to { scale: 1.14; opacity: .82; } }
+@keyframes stellar-pulse { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+@keyframes stellar-halo { 0%, 100% { opacity: .45; } 50% { opacity: .75; } }
+@media (prefers-reduced-motion: reduce) {
+  .star-body, .catch-star svg, .star-body::before { animation: none; }
+}
 .name-constellation {
   position: absolute;
   top: 17%;
@@ -143,7 +148,33 @@ img { display: block; }
 @keyframes globe-enter { from { opacity: 0; transform: translate(-50%, -37%) scale(.64); filter: brightness(1.8); } }
 .glass-ball { position: relative; width: 100%; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; z-index: 1; border-radius: 50%; border: 2px solid #cbe1fa9e; box-shadow: inset -18px -14px 49px #8db7ea60, inset 10px 8px 30px #fff6d478, inset 0 0 60px #050c1d, 0 0 45px #d3d5ff43; background: radial-gradient(circle at 44% 46%, #53769470, #0c2237cc 66%, #6aa8cc63 88%); }
 .glass-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(ellipse at 26% 23%, #f8fdff73, transparent 15%), linear-gradient(115deg, transparent 14%, #f7fbff2d 27%, transparent 32% 66%, #edc67d45 77%, transparent 86%); pointer-events: none; }
-.glass-ball > img { width: 78%; height: 78%; object-fit: cover; border-radius: 50%; mask-image: radial-gradient(#000 53%, transparent 75%); }
+.globe-control { padding: 0; color: inherit; font: inherit; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.globe-control:active { cursor: grabbing; }
+.globe-control:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px; }
+.glass-ball > .globe-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+.glass-ball > .globe-photo.is-active { opacity: 1; }
+.glass-ball::after { z-index: 3; }
+.globe-snow-physics { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform: rotate(var(--snow-angle, 0deg)); }
+.globe-snow-bank { position: absolute; bottom: -18%; left: -30%; width: 160%; z-index: 2; pointer-events: none; background: radial-gradient(circle at 17% 21%, #fff 0 1px, transparent 2px) 0 0 / 13px 17px, radial-gradient(circle at 71% 53%, #bfd5e24d 0 1px, transparent 2px) 0 0 / 19px 13px, linear-gradient(#f6fcff, #e3eff7 45%, #cfdfec); box-shadow: inset 0 10px 18px #fff9; transition: height .3s ease-out; }
+.globe-snow-crest { position: absolute; bottom: calc(100% - 1px); left: 0; width: 100%; height: clamp(26px, 4vw, 38px); overflow: visible; fill: #f6fcff; filter: drop-shadow(0 -3px 3px #f4fbff80); }
+.globe-control.is-shaking .globe-snow-bank { transition: height .45s ease-out; }
+.globe-snow { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; border-radius: 50%; }
+.globe-flake { position: absolute; left: var(--flake-x); top: var(--flake-y); width: var(--flake-size); height: var(--flake-size); border-radius: 50%; background: #f1f8ffda; color: #fff; box-shadow: 0 0 5px #d1edff9c; font: 14px/1 sans-serif; animation: globe-snow-fall var(--flake-duration) linear infinite; animation-delay: var(--flake-delay); }
+.globe-flake:nth-child(4n + 1) { width: 14px; height: 14px; background: none; box-shadow: none; }
+.globe-snow.is-stirred .globe-flake { animation-name: globe-snow-swirl, globe-snow-fall; animation-duration: .85s, var(--flake-duration); animation-delay: 0s, .85s; animation-iteration-count: 1, infinite; animation-timing-function: ease-out, linear; }
+.globe-control.is-shaking { animation: globe-shake .65s ease-in-out; }
+.globe-hint { position: absolute; top: calc(100% + 48px); left: -15%; width: 130%; margin: 0; text-align: center; color: var(--ivory); font-size: 12px; letter-spacing: .04em; }
+@keyframes globe-snow-fall { from { translate: 0 -105px; } to { translate: var(--flake-drift) 220px; } }
+@keyframes globe-snow-swirl { 0% { transform: translate(0, 40px) rotate(0); } 45% { transform: translate(var(--flake-drift), -65px) rotate(150deg); } 100% { transform: translate(0, 0) rotate(360deg); } }
+@keyframes globe-shake { 15%, 55% { transform: translateX(-7px) rotate(-5deg); } 35%, 75% { transform: translateX(7px) rotate(5deg); } 100% { transform: none; } }
+.globe-control.is-reduced, .globe-control.is-reduced .globe-flake { animation: none; }
+.globe-control.is-reduced .globe-photo { transition: none; }
+.globe-control.is-reduced .globe-snow-bank { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .globe-control, .globe-control .globe-flake { animation: none !important; }
+  .glass-ball > .globe-photo { transition: none; }
+  .globe-snow-bank { transition: none !important; }
+}
 .glass-base { width: 76%; height: 36px; margin: -5% auto 0; position: relative; border: solid #966d42; border-width: 2px 1px; border-radius: 35% 35% 20% 20%; background: repeating-linear-gradient(100deg, transparent 0 7px, #ffc5770d 8px 9px), linear-gradient(#1f2634, #1a0e18 52%, #423028); box-shadow: 0 15px 26px #04070cdc; }
 .constellation { display: grid; place-items: center; width: 72%; aspect-ratio: 1.42; color: #ffe5ac; }
 .constellation svg { grid-area: 1/1; width: 100%; overflow: visible; stroke: #ffeab379; fill: none; }

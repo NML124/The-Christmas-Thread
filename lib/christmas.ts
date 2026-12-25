@@ -6,6 +6,7 @@ export interface ChristmasConfig {
   recipientName: string;
   senderName: string;
   recipientPhoto: string | null;
+  recipientPhotos?: string[];
   memories: { src: string; alt: Localized }[];
   personalMessage: string | null;
   wishes: { color: string; label: Localized; text: Localized }[];

@@ -16,6 +16,7 @@ import NameConstellation, { type SkyPoint } from "./name-constellation";
 import StoryCamera, { cameraShots } from "./story-camera";
 import TreeOrnament from "./tree-ornament";
 import WritingLetter from "./writing-letter";
+import GlobePhotos from "./globe-photos";
 
 const SceneWorld = dynamic(() => import("./scene-world"), { ssr: false });
 
@@ -63,7 +64,7 @@ export default function ChristmasExperience({ config }: { config: ChristmasConfi
   const [traveling, setTraveling] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [low, setLow] = useState(false);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [lanterns, setLanterns] = useState<number[]>([]);
   const [placed, setPlaced] = useState<number[]>([]);
   const [crowned, setCrowned] = useState(false);
@@ -75,7 +76,9 @@ export default function ChristmasExperience({ config }: { config: ChristmasConfi
   const [giftOpening, setGiftOpening] = useState(false);
   const [unboxed, setUnboxed] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
-  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+  const photos = useMemo(() => [...new Set(config.recipientPhotos?.length
+    ? config.recipientPhotos : config.recipientPhoto ? [config.recipientPhoto] : [])],
+  [config.recipientPhotos, config.recipientPhoto]);
 
   const cameraTrack = useRef<HTMLDivElement>(null);
   const cameraLens = useRef<HTMLDivElement>(null);
@@ -101,6 +104,7 @@ export default function ChristmasExperience({ config }: { config: ChristmasConfi
     const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     setLow(Boolean(device.connection?.saveData || (device.deviceMemory && device.deviceMemory <= 4) || navigator.hardwareConcurrency <= 4));
     audio.current = new ExperienceAudio(config.backgroundMusic, config.soundEffects, config.finalAudio);
+    if (!noAuto.current) void audio.current.enable(true);
     return () => {
       motion.removeEventListener("change", update);
       audio.current?.dispose();
@@ -471,7 +475,7 @@ export default function ChristmasExperience({ config }: { config: ChristmasConfi
           {scene === 3 && <div className="scene-prop interactive-space sky-space">
             {!caughtAt ? <>
               <button type="button" className="object-button catch-star" aria-label={copy.catch} onClick={(event) => catchStar(event.currentTarget)}>
-                <span className="star-body"><NorthStar size={10} /></span>
+                <span className="star-body" aria-hidden="true"><NorthStar size={10} /></span>
               </button>
               <p className="gesture-hint">{copy.catch}</p>
             </> : <NameConstellation name={name} origin={caughtAt} reduced={reduced} low={low}
@@ -502,12 +506,8 @@ export default function ChristmasExperience({ config }: { config: ChristmasConfi
             </>}
             {unboxed && <>
               <div className="memory-globe">
-                <div className="glass-ball">
-                  {config.recipientPhoto && failedPhoto !== config.recipientPhoto
-                    ? <img src={config.recipientPhoto} alt={copy.photo} referrerPolicy="no-referrer"
-                        onError={() => setFailedPhoto(config.recipientPhoto)} />
-                    : <Constellation name={initials} />}
-                </div>
+                <GlobePhotos key={JSON.stringify(photos)} photos={photos} alt={copy.photo}
+                  reduced={reduced} language={config.language} fallback={<Constellation name={initials} />} />
                 <div className="glass-base" />
               </div>
               {!!config.memories.length && <div className="memories">

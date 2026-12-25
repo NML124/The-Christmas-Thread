@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import ChristmasExperience from "./christmas-experience";
 import { christmas, type ChristmasConfig } from "@/lib/christmas";
-import { personalizedChristmas, recipientPhotoFromQuery } from "@/lib/personalization";
+import { personalizedChristmas, recipientPhotosFromQuery } from "@/lib/personalization";
 
 export default function PersonalizedExperience() {
   const [config, setConfig] = useState<ChristmasConfig | null>(christmas);
@@ -11,8 +11,9 @@ export default function PersonalizedExperience() {
   useEffect(() => {
     const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
     const search = window.location.search;
+    const recipientPhotos = recipientPhotosFromQuery(search);
     setConfig(!path || path === "index.html"
-      ? { ...christmas, recipientPhoto: recipientPhotoFromQuery(search) }
+      ? { ...christmas, recipientPhotos, recipientPhoto: recipientPhotos[0] ?? null }
       : personalizedChristmas(path, search));
   }, []);
 

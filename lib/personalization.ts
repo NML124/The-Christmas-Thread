@@ -7,8 +7,7 @@ function displayName(value: string) {
   return name.replace(/\bNehemie\b/g, "Néhémie");
 }
 
-export function recipientPhotoFromQuery(search: string): string | null {
-  const value = new URLSearchParams(search).get("url")?.trim();
+function normalizePhoto(value: string): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
@@ -32,6 +31,17 @@ export function recipientPhotoFromQuery(search: string): string | null {
   }
 }
 
+export function recipientPhotosFromQuery(search: string): string[] {
+  const value = new URLSearchParams(search).get("url");
+  if (!value) return [];
+  return [...new Set(value.split(",").map((photo) => normalizePhoto(photo.trim()))
+    .filter((photo): photo is string => photo !== null))];
+}
+
+export function recipientPhotoFromQuery(search: string): string | null {
+  return recipientPhotosFromQuery(search)[0] ?? null;
+}
+
 export function personalizedChristmas(segment: string, search = ""): ChristmasConfig | null {
   let decoded: string;
   try {
@@ -45,5 +55,6 @@ export function personalizedChristmas(segment: string, search = ""): ChristmasCo
   const valid = (name: string) => name.length > 0 && name.length <= 80 &&
     /^[\p{L}\p{M}][\p{L}\p{M}\s.’'-]*$/u.test(name);
   if (!valid(senderName) || !valid(recipientName)) return null;
-  return { ...christmas, senderName, recipientName, recipientPhoto: recipientPhotoFromQuery(search) };
+  const recipientPhotos = recipientPhotosFromQuery(search);
+  return { ...christmas, senderName, recipientName, recipientPhotos, recipientPhoto: recipientPhotos[0] ?? null };
 }

@@ -30,10 +30,24 @@ Pour ajouter une photo dans la boule à neige, ajouter le paramètre `url` :
 https://ton-domaine.fr/nehemie&michel?url=https://ton-domaine.fr/photos/michel.jpg
 ```
 
+Pour plusieurs photos, séparer leurs adresses par des virgules :
+
+```text
+https://ton-domaine.fr/nehemie&eliel?url=https://ton-domaine.fr/photos/1.jpg,https://ton-domaine.fr/photos/2.jpg,https://ton-domaine.fr/photos/3.jpg
+```
+
+Les photos chargées apparaissent dans la boule de cristal et défilent en boucle toutes les quatre secondes, avec un fondu. Les photos inaccessibles sont ignorées. Une seule photo reste affichée en continu.
+
 L’image doit être accessible publiquement via HTTP ou HTTPS. Sans `url`, avec une valeur invalide ou si le chargement échoue, la boule conserve les initiales du destinataire. Si l’adresse de l’image contient ses propres paramètres (`&`, `+`, `#`, etc.), encoder toute cette adresse avec `encodeURIComponent` avant de l’ajouter :
 
 ```js
 const lien = "https://ton-domaine.fr/nehemie&michel?url=" + encodeURIComponent(urlPubliqueDeLaPhoto);
+```
+
+Pour une liste :
+
+```js
+const lien = "https://ton-domaine.fr/nehemie&eliel?url=" + photos.map(encodeURIComponent).join(",");
 ```
 
 Les liens de partage Google Drive au format `https://drive.google.com/file/d/IDENTIFIANT/view?usp=sharing` sont également acceptés et convertis automatiquement en adresse d’image. Le fichier Drive doit être accessible à « Tous les utilisateurs disposant du lien » en lecture. Il est aussi possible d’utiliser les formats Drive `/open?id=...` et `/uc?id=...`.
